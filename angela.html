@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SportFit | Tienda Completa</title>
+
+<!-- Fuente -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg:#f5f5f5; --card:#fff; --text:#111; --muted:#666; --accent:#ff6600;
+    --header:#111; --glass: rgba(255,255,255,0.6);
+  }
+  [data-theme="dark"]{
+    --bg:#0f1113; --card:#0b0c0d; --text:#e9eef6; --muted:#9aa3b2; --accent:#ff9a3d;
+    --header:#050606; --glass: rgba(10,10,10,0.45);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:'Poppins',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    transition:background .25s, color .25s;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* HEADER */
+  header{
+    background:var(--header);
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    padding:14px 20px;
+    position:sticky;
+    top:0;
+    z-index:1200;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  }
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:46px;height:46px;border-radius:8px;
+    display:inline-grid;place-items:center;background:var(--accent);font-weight:700;color:white;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  }
+  .brand h1{font-size:18px;margin:0;font-weight:700}
+  nav{display:flex;gap:14px;align-items:center}
+  nav a{color:white;text-decoration:none;font-weight:600;opacity:.95}
+  .controls{display:flex;gap:10px;align-items:center}
+  .btn{
+    padding:8px 14px;border-radius:8px;border:none;cursor:pointer;font-weight:600;
+    transition:all .18s;
+  }
+  .btn-ghost{background:transparent;color:white;border:1px solid rgba(255,255,255,0.06)}
+  .btn-primary{background:var(--accent);color:white}
+  .small{padding:6px 10px;font-size:14px}
+
+  /* MAIN BANNER */
+  .banner{
+    height:380px;
+    background-image: linear-gradient(120deg, rgba(0,0,0,.25), rgba(0,0,0,.15)), url('https://images.pexels.com/photos/841130/pexels-photo-841130.jpeg');
+    background-size:cover;background-position:center;
+    display:flex;align-items:center;padding:40px;
+  }
+  .banner .hero{
+    max-width:700px;
+    color:white;
+    background: linear-gradient(180deg, rgba(0,0,0,0.25), rgba(0,0,0,0.18));
+    padding:28px;border-radius:12px;backdrop-filter: blur(6px);
+    animation:slideUp .7s cubic-bezier(.22,.9,.3,1);
+  }
+  .hero h2{font-size:34px;margin:0 0 8px}
+  .hero p{margin:0;color:rgba(255,255,255,0.95);font-weight:500}
+  @keyframes slideUp{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+
+  /* LAYOUT */
+  .container{width:100%;max-width:1200px;margin:24px auto;padding:0 20px;flex:1}
+  h2.section-title{font-size:26px;margin:18px 0 24px;text-align:center}
+
+  /* ABOUT */
+  .about{
+    display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center;margin-bottom:28px;
+  }
+  .about img{width:100%;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.10)}
+  .about p{line-height:1.7;color:var(--muted)}
+
+  /* PRODUCTS GRID */
+  .productos{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:20px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:12px;
+    overflow:hidden;
+    box-shadow: 0 8px 24px rgba(2,6,23,0.06);
+    transition:transform .24s, box-shadow .24s;
+    display:flex;flex-direction:column;
+  }
+  .card:hover{transform:translateY(-8px);box-shadow:0 18px 38px rgba(2,6,23,0.12)}
+  .card img{width:100%;height:220px;object-fit:cover}
+  .card .info{padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .card .info h3{margin:0;font-size:18px}
+  .muted{color:var(--muted);font-size:14px}
+  .price-row{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
+  .price{color:var(--accent);font-weight:700}
+  .card .actions{display:flex;gap:8px;margin-top:10px}
+
+  /* CART SIDE PANEL */
+  #carritoPanel{
+    position:fixed;right:-420px;top:0;width:380px;height:100%;background:var(--card);z-index:1300;
+    box-shadow:-10px 0 40px rgba(0,0,0,0.18);transition:right .32s;padding:18px;display:flex;flex-direction:column;
+  }
+  #carritoPanel.open{right:0}
+  #carritoPanel h3{margin:6px 0 14px}
+  .carrito-items{flex:1;overflow:auto;padding-right:6px;display:flex;flex-direction:column;gap:10px}
+  .carrito-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:var(--glass)}
+  .carrito-item .meta{display:flex;gap:10px;align-items:center}
+  .carrito-item img{width:54px;height:54px;object-fit:cover;border-radius:8px}
+  .carrito-actions{display:flex;gap:8px;align-items:center}
+  .txt-muted{color:var(--muted);font-size:13px}
+
+  .total-row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-weight:700;font-size:18px}
+  .checkout-btn{margin-top:12px;padding:12px;border-radius:10px;border:none;background:var(--accent);color:white;font-weight:700;cursor:pointer}
+  .close-x{position:absolute;right:12px;top:12px;cursor:pointer;font-size:18px}
+
+  /* MODALS (LOGIN, PRODUCT, CHECKOUT) */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:1400}
+  .overlay.show{display:flex}
+  .modal{width:100%;max-width:520px;background:var(--card);padding:20px;border-radius:12px;box-shadow:0 20px 50px rgba(2,6,23,0.18)}
+  .modal h3{margin:0 0 12px}
+  .modal form{display:flex;flex-direction:column;gap:10px}
+  .modal input, .modal select, .modal textarea{
+    padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08);font-size:15px;background:transparent;color:var(--text)
+  }
+  .modal .row{display:flex;gap:8px}
+  .modal .row .col{flex:1}
+
+  .small-muted{font-size:13px;color:var(--muted)}
+
+  /* FOOTER */
+  footer{padding:26px;text-align:center;background:transparent;color:var(--muted);margin-top:28px}
+
+  /* RESPONSIVE */
+  @media(max-width:900px){
+    .about{grid-template-columns:1fr;gap:18px}
+    .banner{height:300px;padding:20px}
+    .hero h2{font-size:26px}
+  }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="brand">
+    <div class="logo">SF</div>
+    <div>
+      <h1>SportFit</h1>
+      <div class="small-muted" style="font-size:12px;margin-top:2px">Ropa deportiva profesional</div>
+    </div>
+  </div>
+
+  <nav aria-label="main navigation">
+    <a href="#productos">Productos</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+
+  <div class="controls">
+    <button id="themeToggle" class="btn btn-ghost small" title="Cambiar modo">🌓</button>
+    <button id="loginBtn" class="btn btn-ghost small">Iniciar sesión</button>
+    <button id="registerBtn" class="btn btn-ghost small">Registrarse</button>
+    <button id="carritoBtn" class="btn btn-primary small">Carrito (0)</button>
+  </div>
+</header>
+
+<!-- BANNER -->
+<section class="banner" aria-hidden="true">
+  <div class="hero">
+    <h2>Ropa deportiva diseñada para el rendimiento</h2>
+    <p>Materiales de alta tecnología, ajuste profesional y estilo moderno. Gratis envío a partir de $1,000 MXN.</p>
+  </div>
+</section>
+
+<main class="container" id="mainContent">
+  <!-- ABOUT -->
+  <section class="about" id="nosotros">
+    <img src="foto1.jpg" alt="Equipo SportFit">
+    <div>
+      <h2 class="section-title">Sobre Nosotros</h2>
+      <p>En <strong>SportFit</strong> combinamos tecnología textil, diseño y pruebas con atletas para crear ropa que mejore el rendimiento. Nuestro objetivo es hacer prendas cómodas, duraderas y con una estética que funcione tanto en entrenamiento como en la calle.</p>
+      <p style="margin-top:10px" class="small-muted">Fabricamos localmente y trabajamos con materiales reciclables cuando es posible.</p>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section id="productos">
+    <h2 class="section-title">Productos Destacados</h2>
+
+    <div class="productos" id="productosGrid">
+      <!-- Se inyectan productos desde JS -->
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contacto" style="margin-top:36px">
+    <h2 class="section-title">Contacto</h2>
+    <p style="text-align:center">¿Tienes preguntas? Escríbenos a <strong>contacto@sportfit.com</strong> o usa el formulario en la ventana de contacto.</p>
+  </section>
+</main>
+
+<!-- CART SIDE PANEL -->
+<aside id="carritoPanel" aria-hidden="true">
+  <span class="close-x" id="closeCarrito">✖</span>
+  <h3>🛒 Tu carrito</h3>
+  <div class="carrito-items" id="carritoItems"></div>
+
+  <div class="total-row">
+    <div>Total</div>
+    <div id="totalAmount">$0</div>
+  </div>
+
+  <button id="btnCheckout" class="checkout-btn">Proceder al pago</button>
+  <div style="margin-top:10px;font-size:13px;color:var(--muted)">Los precios son en MXN. Pago simulado — sin transacciones reales.</div>
+</aside>
+
+<!-- OVERLAYS / MODALS -->
+<div class="overlay" id="overlayLogin" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <h3 id="loginTitle">Iniciar sesión</h3>
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Correo electrónico" required>
+      <input type="password" id="loginPass" placeholder="Contraseña" required>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+        <button type="button" id="closeLogin" class="btn btn-ghost">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Entrar</button>
+      </div>
+      <div style="margin-top:10px" class="small-muted">¿No tienes cuenta? <a href="#" id="toRegister">Regístrate</a></div>
+    </form>
+  </div>
+</div>
+
+<div class="overlay" id="overlayRegister" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="regTitle">
+    <h3 id="regTitle">Crear cuenta</h3>
+    <form id="registerForm">
+      <input type="text" id="regName" placeholder="Nombre completo" required>
+      <input type="email" id="regEmail" placeholder="Correo electrónico" required>
+      <input type="password" id="regPass" placeholder="Contraseña (mín 6 caracteres)" required>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+        <button type="button" id="closeRegister" class="btn btn-ghost">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Crear cuenta</button>
+      </div>
+      <div style="margin-top:10px" class="small-muted">Al crear cuenta, acepta los términos (simulado).</div>
+    </form>
+  </div>
+</div>
+
+<!-- PRODUCT DETAIL MODAL -->
+<div class="overlay" id="overlayProduct" aria-hidden="true">
+  <div class="modal" id="productModal" role="dialog" aria-modal="true">
+    <!-- Se inyecta contenido -->
+  </div>
+</div>
+
+<!-- CHECKOUT / PAYMENT MODAL -->
+<div class="overlay" id="overlayCheckout" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h3>Pago - Resumen de orden</h3>
+    <div id="checkoutSummary" style="margin-bottom:12px"></div>
+
+    <form id="paymentForm">
+      <input type="text" id="cardName" placeholder="Nombre en tarjeta" required>
+      <div class="row">
+        <div class="col"><input type="text" id="cardNumber" placeholder="Número de tarjeta (simulado)" required></div>
+      </div>
+      <div class="row">
+        <div class="col"><input type="text" id="exp" placeholder="MM/AA" required></div>
+        <div class="col"><input type="text" id="cvv" placeholder="CVV" required></div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+        <button type="button" id="closeCheckout" class="btn btn-ghost">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Pagar ahora (simulado)</button>
+      </div>
+    </form>
+
+    <div id="paymentResult" style="display:none;margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script>
+/* ---------------------------
+   Datos iniciales de productos
+   --------------------------- */
+const productos = [
+  {id:1, nombre:"Sudadera Premium", precio:549, img:"foto2.jpg", desc:"Sudadera con tejido técnico y ajuste ergonómico."},
+  {id:2, nombre:"Leggings ProFit", precio:449, img:"foto3.jpg", desc:"Leggings elásticos, transpirables y de secado rápido."},
+  {id:3, nombre:"Playera Dry-Fit", precio:329, img:"foto4.jpg", desc:"Playera ligera con tecnología anti-humedad."},
+  {id:4, nombre:"Tenis Training X", precio:1099, img:"foto5.jpg", desc:"Calzado de entrenamiento con amortiguación avanzada."},
+  {id:5, nombre:"Shorts FlexRun", precio:299, img:"foto6.jpg", desc:"Shorts con ventilación y bolsillo seguro."},
+  {id:6, nombre:"Chamarra WindBreaker", precio:699, img:"foto7.jpg", desc:"Protección contra viento, ligera y plegable."}
+];
+
+/* ---------------------------
+   Manejo de tema (dark/light)
+   --------------------------- */
+const themeToggle = document.getElementById('themeToggle');
+const savedTheme = localStorage.getItem('sf_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+function applyTheme(t){
+  if(t==='dark') document.documentElement.setAttribute('data-theme','dark');
+  else document.documentElement.removeAttribute('data-theme');
+  localStorage.setItem('sf_theme', t);
+}
+applyTheme(savedTheme);
+themeToggle.addEventListener('click', ()=>{
+  const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+});
+
+/* ---------------------------
+   Util: elementos y modales
+   --------------------------- */
+const productosGrid = document.getElementById('productosGrid');
+const carritoBtn = document.getElementById('carritoBtn');
+const carritoPanel = document.getElementById('carritoPanel');
+const closeCarrito = document.getElementById('closeCarrito');
+const carritoItemsEl = document.getElementById('carritoItems');
+const totalAmountEl = document.getElementById('totalAmount');
+const btnCheckout = document.getElementById('btnCheckout');
+
+const overlayLogin = document.getElementById('overlayLogin');
+const overlayRegister = document.getElementById('overlayRegister');
+const overlayProduct = document.getElementById('overlayProduct');
+const overlayCheckout = document.getElementById('overlayCheckout');
+
+/* ---------------------------
+   RENDER productos en grid
+   --------------------------- */
+function renderProductos(){
+  productosGrid.innerHTML = '';
+  productos.forEach(p=>{
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <img src="${p.img}" alt="${p.nombre}">
+      <div class="info">
+        <h3>${p.nombre}</h3>
+        <div class="muted">${p.desc}</div>
+        <div class="price-row">
+          <div class="price">$${p.precio}</div>
+          <div class="card-actions">
+            <button class="btn btn-ghost small" data-id="${p.id}" data-action="view">Ver</button>
+            <button class="btn btn-primary small" data-id="${p.id}" data-action="add">Agregar</button>
+          </div>
+        </div>
+      </div>
+    `;
+    productosGrid.appendChild(div);
+  });
+
+  // listeners
+  productosGrid.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', (e)=>{
+      const id = parseInt(b.dataset.id);
+      const action = b.dataset.action;
+      if(action==='add') addToCart(id);
+      if(action==='view') openProductModal(id);
+    });
+  });
+}
+renderProductos();
+
+/* ---------------------------
+   Carrito: estado y persistencia
+   --------------------------- */
+let carrito = JSON.parse(localStorage.getItem('sf_cart') || '[]');
+
+function saveCart(){
+  localStorage.setItem('sf_cart', JSON.stringify(carrito));
+  updateCartUI();
+}
+function updateCartUI(){
+  // badge
+  const count = carrito.length;
+  carritoBtn.innerText = `Carrito (${count})`;
+  // items list
+  carritoItemsEl.innerHTML = '';
+  let total = 0;
+  carrito.forEach((it, index)=>{
+    total += it.precio * it.qty;
+    const div = document.createElement('div');
+    div.className = 'carrito-item';
+    div.innerHTML = `
+      <div class="meta">
+        <img src="${it.img}" alt="${it.nombre}">
+        <div>
+          <div style="font-weight:600">${it.nombre}</div>
+          <div class="txt-muted">$${it.precio} x ${it.qty}</div>
+        </div>
+      </div>
+      <div class="carrito-actions">
+        <button class="btn btn-ghost small" data-index="${index}" data-act="minus">−</button>
+        <button class="btn btn-ghost small" data-index="${index}" data-act="plus">+</button>
+        <button class="btn btn-ghost small" data-index="${index}" data-act="remove">🗑</button>
+      </div>
+    `;
+    carritoItemsEl.appendChild(div);
+  });
+
+  totalAmountEl.innerText = `$${total}`;
+  // actions
+  carritoItemsEl.querySelectorAll('button').forEach(btn=>{
+    btn.addEventListener('click',(ev)=>{
+      const idx = parseInt(btn.dataset.index);
+      const act = btn.dataset.act;
+      if(act==='minus'){ if(carrito[idx].qty>1) carrito[idx].qty--; else carrito.splice(idx,1); saveCart(); }
+      if(act==='plus'){ carrito[idx].qty++; saveCart(); }
+      if(act==='remove'){ carrito.splice(idx,1); saveCart(); }
+    });
+  });
+}
+updateCartUI();
+
+function addToCart(id){
+  const p = productos.find(x=>x.id===id);
+  if(!p) return;
+  const existing = carrito.find(ci=>ci.id===id);
+  if(existing) existing.qty++;
+  else carrito.push({id:p.id, nombre:p.nombre, precio:p.precio, img:p.img, qty:1});
+  saveCart();
+  // abrir panel brevemente
+  openCarrito();
+}
+
+/* ---------------------------
+   Panel carrito open/close
+   --------------------------- */
+function openCarrito(){ carritoPanel.classList.add('open'); carritoPanel.setAttribute('aria-hidden','false'); }
+function closeCarritoFn(){ carritoPanel.classList.remove('open'); carritoPanel.setAttribute('aria-hidden','true'); }
+carritoBtn.addEventListener('click', ()=> openCarrito());
+closeCarrito.addEventListener('click', ()=> closeCarritoFn());
+
+/* ---------------------------
+   Product modal
+   --------------------------- */
+const productModal = document.getElementById('productModal');
+function openProductModal(id){
+  const p = productos.find(x=>x.id===id);
+  if(!p) return;
+  productModal.innerHTML = `
+    <div style="display:flex;gap:12px;align-items:flex-start">
+      <img src="${p.img}" alt="${p.nombre}" style="width:44%;border-radius:8px;object-fit:cover">
+      <div style="flex:1">
+        <h3>${p.nombre}</h3>
+        <p class="muted">${p.desc}</p>
+        <p style="font-weight:700;margin-top:12px">Precio: $${p.precio}</p>
+        <div style="margin-top:14px;display:flex;gap:10px">
+          <button id="modalAdd" class="btn btn-primary">Agregar al carrito</button>
+          <button id="modalClose" class="btn btn-ghost">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  `;
+  overlayProduct.classList.add('show'); overlayProduct.setAttribute('aria-hidden','false');
+  document.getElementById('modalClose').addEventListener('click', ()=> { overlayProduct.classList.remove('show'); overlayProduct.setAttribute('aria-hidden','true');});
+  document.getElementById('modalAdd').addEventListener('click', ()=>{
+    addToCart(id);
+    overlayProduct.classList.remove('show'); overlayProduct.setAttribute('aria-hidden','true');
+  });
+}
+
+/* ---------------------------
+   LOGIN / REGISTER (localStorage)
+   --------------------------- */
+const loginBtn = document.getElementById('loginBtn');
+const registerBtn = document.getElementById('registerBtn');
+const loginForm = document.getElementById('loginForm');
+const registerForm = document.getElementById('registerForm');
+const closeLogin = document.getElementById('closeLogin');
+const closeRegister = document.getElementById('closeRegister');
+const toRegister = document.getElementById('toRegister');
+
+function openLogin(){ overlayLogin.classList.add('show'); overlayLogin.setAttribute('aria-hidden','false'); }
+function closeLoginFn(){ overlayLogin.classList.remove('show'); overlayLogin.setAttribute('aria-hidden','true'); }
+function openRegister(){ overlayRegister.classList.add('show'); overlayRegister.setAttribute('aria-hidden','false'); }
+function closeRegisterFn(){ overlayRegister.classList.remove('show'); overlayRegister.setAttribute('aria-hidden','true'); }
+
+loginBtn.addEventListener('click', openLogin);
+registerBtn.addEventListener('click', openRegister);
+closeLogin.addEventListener('click', closeLoginFn);
+closeRegister.addEventListener('click', closeRegisterFn);
+toRegister.addEventListener('click', (e)=>{ e.preventDefault(); closeLoginFn(); openRegister(); });
+
+// simple users DB in localStorage
+function getUsers(){ return JSON.parse(localStorage.getItem('sf_users') || '[]'); }
+function setUsers(u){ localStorage.setItem('sf_users', JSON.stringify(u)); }
+
+registerForm.addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const name = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('regPass').value;
+  if(pass.length < 6){ alert('La contraseña debe tener al menos 6 caracteres'); return; }
+  const users = getUsers();
+  if(users.find(u=>u.email===email)){ alert('Ya existe una cuenta con ese correo'); return; }
+  users.push({name, email, pass});
+  setUsers(users);
+  alert('Cuenta creada correctamente. Ahora puedes iniciar sesión.');
+  closeRegisterFn();
+  registerForm.reset();
+});
+
+loginForm.addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  const pass = document.getElementById('loginPass').value;
+  const users = getUsers();
+  const u = users.find(x=>x.email===email && x.pass===pass);
+  if(!u){ alert('Credenciales inválidas (simulado).'); return; }
+  // store session (simple)
+  localStorage.setItem('sf_user', JSON.stringify({name:u.name,email:u.email}));
+  alert('Inicio de sesión correcto. ¡Bienvenido ' + u.name + '!');
+  closeLoginFn();
+  updateAuthUI();
+});
+
+/* ---------------------------
+   Update header after login
+   --------------------------- */
+function updateAuthUI(){
+  const user = JSON.parse(localStorage.getItem('sf_user') || 'null');
+  if(user){
+    loginBtn.style.display='none';
+    registerBtn.style.display='none';
+    // show greeting and logout
+    if(!document.getElementById('userBadge')){
+      const badge = document.createElement('button');
+      badge.id='userBadge';
+      badge.className='btn btn-ghost small';
+      badge.textContent = `Hola, ${user.name.split(' ')[0]}`;
+      badge.addEventListener('click', ()=> {
+        if(confirm('¿Cerrar sesión?')){ localStorage.removeItem('sf_user'); updateAuthUI(); }
+      });
+      document.querySelector('.controls').insertBefore(badge, carritoBtn);
+    } else {
+      document.getElementById('userBadge').textContent = `Hola, ${user.name.split(' ')[0]}`;
+    }
+  } else {
+    loginBtn.style.display='inline-block';
+    registerBtn.style.display='inline-block';
+    const b = document.getElementById('userBadge');
+    if(b) b.remove();
+  }
+}
+updateAuthUI();
+
+/* ---------------------------
+   CHECKOUT flow (simulado)
+   --------------------------- */
+btnCheckout.addEventListener('click', ()=>{
+  if(carrito.length===0){ alert('Tu carrito está vacío'); return; }
+  // render summary
+  const summary = carrito.map(it=>`${it.nombre} x ${it.qty} — $${it.precio * it.qty}`).join('<br>');
+  document.getElementById('checkoutSummary').innerHTML = `<div class="small-muted">Resumen:</div><div style="margin-top:8px">${summary}</div><div style="margin-top:8px;font-weight:700">Total: ${document.getElementById('totalAmount').innerText}</div>`;
+  overlayCheckout.classList.add('show'); overlayCheckout.setAttribute('aria-hidden','false');
+});
+
+document.getElementById('closeCheckout').addEventListener('click', ()=>{
+  overlayCheckout.classList.remove('show'); overlayCheckout.setAttribute('aria-hidden','true');
+});
+
+document.getElementById('paymentForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  // simulate processing
+  const btn = e.submitter;
+  btn.disabled = true;
+  btn.textContent = 'Procesando...';
+  setTimeout(()=>{
+    // "confirm" payment
+    overlayCheckout.querySelector('#paymentResult').style.display='block';
+    overlayCheckout.querySelector('#paymentResult').innerHTML = `<div style="padding:12px;border-radius:8px;background:var(--glass)"><strong>Pago simulado exitoso.</strong><div class="small-muted" style="margin-top:6px">Gracias por tu compra. Esto es una simulación — no se realizaron cargos.</div></div>`;
+    // clear cart
+    carrito = [];
+    saveCart();
+    btn.disabled = false;
+    btn.textContent = 'Pagar ahora (simulado)';
+    // close after breve delay
+    setTimeout(()=>{
+      overlayCheckout.classList.remove('show'); overlayCheckout.setAttribute('aria-hidden','true');
+      overlayCheckout.querySelector('#paymentResult').style.display='none';
+      document.getElementById('paymentForm').reset();
+      alert('Orden completada (simulada). Recibirás un correo de confirmación (simulado).');
+    },1200);
+  },1200);
+});
+
+/* ---------------------------
+   Inicializar eventos UI
+   --------------------------- */
+document.getElementById('overlayProduct').addEventListener('click',(e)=>{ if(e.target === overlayProduct) { overlayProduct.classList.remove('show'); overlayProduct.setAttribute('aria-hidden','true'); } });
+document.getElementById('overlayLogin').addEventListener('click',(e)=>{ if(e.target === overlayLogin) closeLoginFn();});
+document.getElementById('overlayRegister').addEventListener('click',(e)=>{ if(e.target === overlayRegister) closeRegisterFn();});
+document.getElementById('overlayCheckout').addEventListener('click',(e)=>{ if(e.target === overlayCheckout) { overlayCheckout.classList.remove('show'); overlayCheckout.setAttribute('aria-hidden','true'); }});
+
+/* close carrito clicking outside (optional) */
+document.addEventListener('click', (e)=> {
+  const inside = e.composedPath().includes(carritoPanel) || e.target === carritoBtn;
+  if(!inside && carritoPanel.classList.contains('open')) closeCarritoFn();
+});
+
+/* Accessibility: close modals with ESC */
+document.addEventListener('keydown', (e)=> {
+  if(e.key==='Escape'){
+    [overlayLogin, overlayRegister, overlayProduct, overlayCheckout].forEach(o=> o.classList.remove('show'));
+    closeCarritoFn();
+  }
+});
+
+/* Save cart on unload */
+window.addEventListener('beforeunload', ()=> saveCart());
+
+/* Init: if there's no cart saved, save */
+if(!localStorage.getItem('sf_cart')) saveCart();
+
+/* For demo: pre-create a default user (optional) */
+if(!localStorage.getItem('sf_users')) {
+  localStorage.setItem('sf_users', JSON.stringify([{name:'Cliente Demo', email:'demo@sportfit.com', pass:'demo123'}]));
+}
+</script>
+
+<footer>
+  © 2025 SportFit — Tienda demo. · Email: contacto@sportfit.com
+</footer>
+
+</body>
+</html>
